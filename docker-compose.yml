@@ -1,0 +1,69 @@
+# =========================================================================================
+# EDUCATIONAL DOCKER-COMPOSE.YML FOR POSTGRESQL
+# =========================================================================================
+# Docker Compose allows us to define and run multi-container Docker applications.
+# Even for a single database, it provides a declarative way to manage configurations,
+# networks, and volumes without remembering long 'docker run' commands.
+# =========================================================================================
+
+version: '3.8'  # The version of the docker-compose file format.
+
+services:
+  # ---------------------------------------------------------------------------------------
+  # Service Definition: db
+  # ---------------------------------------------------------------------------------------
+  # "db" is the name of our service. We can refer to this service by name from other containers.
+  db:
+    # Build Context:
+    # Instead of pulling a pre-built image directly (like 'image: postgres:16'),
+    # we tell compose to build the image from the Dockerfile in the current directory ('.').
+    # This ensures our custom configs and scripts are included.
+    build: .
+    
+    # Container Name:
+    # Gives a predictable name to the running container, making it easier to find with 'docker ps'.
+    container_name: educational_postgres_container
+
+    # Restart Policy:
+    # "always" -> If the container crashes or the engine restarts, always try to restart this container.
+    # Good for production database stability.
+    restart: always
+
+    # Ports Mapping:
+    # Maps port 5432 on your host machine (laptop/server) to port 5432 inside the container.
+    # Format: "HOST_PORT:CONTAINER_PORT"
+    # This allows you to connect via local tools (PgAdmin, DBeaver) to localhost:5432.
+    ports:
+      - "5432:5432"
+
+    # Environment Variables:
+    # These are specific to the Postgres image and control initialization.
+    # WARNING: In a real production env, use a .env file or Docker Secrets for passwords!
+    environment:
+      POSTGRES_USER: admin           # The superuser name to create.
+      POSTGRES_PASSWORD: password123 # The superuser password.
+      POSTGRES_DB: myapplication     # A default database to create on checking startup.
+
+    # Volumes (Persisting Data):
+    # Docker containers are ephemeral; if you delete them, files inside are gone.
+    # We map a "named volume" to the directory where Postgres stores data (/var/lib/postgresql/data).
+    # This ensures your database data survives even if the container is destroyed.
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    # Healthcheck:
+    # Tells Docker how to check if the database is actually "ready" to accept connections,
+    # not just that the process has started.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d myapplication"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+# ---------------------------------------------------------------------------------------
+# Volumes Definition
+# ---------------------------------------------------------------------------------------
+# We declare the named volumes used by services above.
+volumes:
+  postgres_data:
+    driver: local  # Standard local storage driver.

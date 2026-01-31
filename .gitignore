@@ -1,0 +1,22 @@
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Docker
+# Exclude local volume data if ever bind-mounted locally
+postgres_data/
+docker-compose.override.yml
+
+# Environment variables (Sensitive Data)
+.env
+
+# IDE Settings
+.idea/
+.vscode/
+*.swp
+*.swo
